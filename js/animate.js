@@ -1,130 +1,70 @@
-(function website_load_animation(animate_page){
-cursor = "<span id=\"cursor\">|</span>";
-caret = "<span id=\"caret\">></span>";
-caret2 = "<span id=\"caret2\">></span>";
-var localStore = null;
-try {
-    localStore = window.localStorage;
-} catch(err) {
+(function terminal_banner_animation() {
+    var typedEl = document.getElementById('terminal-typed');
+    var cursorEl = document.getElementById('cursor');
+    if (!typedEl || !cursorEl) return;
 
-}
+    var targetText = typedEl.textContent || './tanuj';
 
-
-// hardcoded hack to ensure text remains centered with cursor and caret
-// find a more elegant solution later
-var text = [
-    caret + " " + cursor +  "        ",
-    caret + " ." + cursor +  "       ",
-    caret + " ./" + cursor +  "      ",
-    caret + " ./t" + cursor +  "     ",
-    caret + " ./ta" + cursor +  "    ",
-    caret + " ./tan" + cursor +  "   ",
-    caret + " ./tanu" + cursor +  "  ",
-    caret + " ./tanuj" + cursor +  " "
-    //caret + " ./tanuj  \n" + caret2 + " " + cursor +  "        "
-    ];
-
-var blink_id = -1;
-
-// web api constants for finding how a person reached the page
-// found at https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigation
-
-var TYPE_NAVIGATE = 0;
-var TYPE_RELOAD = 1;
-var TYPE_BACK_FORWARD = 2;
-var TYPE_RESERVED = 255;
-
-
-function typeWriter(elem,n) {
-    if (n < (text.length)) {
-        elem.innerHTML = text[n];
-        var time = 100;
-        n++;
-        setTimeout(function() {
-            typeWriter(elem, n);
-        }, time);
-    } else {
-        setTimeout(loadEverything,200);
+    // Respect reduced motion preference
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
     }
-}
 
-function loadEverything() {
-    document.getElementById('sticky-title').style.opacity = 0;
-    document.getElementById('content-grid').style.opacity = 1;
-    document.getElementById('footer').style.opacity = 1;
-    setTimeout(function() {
-        document.getElementById('sticky-title').style.display = 'none';
-        // console.log("here");
-    },1100)
-}
-
-function blinkCursor() {
-    document.getElementById('cursor').style.opacity = 0;
-    setTimeout(function() {
-        document.getElementById('cursor').style.opacity = 1;
-    },210)
-}
-
-var navType = window.performance.navigation.type; 
-var blink_id = null;
-
-function clear_transitions() {
-    // By setting class this way, a reflow is triggered which avoids
-    // race condition while setting css styles 
-    // (avoids the problem of animation being triggered before animation is cleared)
-
-    document.getElementById('cursor').setAttribute("class","no-trans");
-    document.getElementById('caret').setAttribute("class","no-trans");
-    //document.getElementById('caret2').setAttribute("class","no-trans");
-    document.getElementById('content-grid').setAttribute("class","no-trans");
-    document.getElementById('footer').setAttribute("class","no-trans");
-}
-
-function animate_website() {
-    blink_id = setInterval(blinkCursor,420);
-    window.onload = function() {
-        var elem = document.getElementById('terminal');
-        clearInterval(blink_id);
-        typeWriter(elem,0);
-    };
-    try {
-        localStore.setItem('animationDate', (new Date()).toISOString());
-    } catch(err) {
-
+    // Skip on back/forward navigation
+    var navEntry = window.performance && window.performance.getEntriesByType
+        ? window.performance.getEntriesByType('navigation')[0]
+        : null;
+    if (navEntry && navEntry.type === 'back_forward') {
+        return;
     }
-}
 
-function override_animations() {
+    // Skip if already played in this tab session
     try {
-        var dateStoredString = localStore.getItem('animationDate');
-        if(dateStoredString) {
-            try {
-                var dateStored = new Date(dateStoredString);
-                var now = new Date();
-                return (now-dateStored) <= 604800000;
-            } catch(err) {
-                return false;
+        if (window.sessionStorage.getItem('terminalAnimated')) {
+            return;
+        }
+    } catch (err) {
+    }
+
+    // Clear text and show blinking cursor while waiting for window.onload
+    typedEl.textContent = '';
+    cursorEl.classList.remove('cursor-hidden');
+    cursorEl.classList.add('cursor-blink');
+
+    function startTyping() {
+        try {
+            window.sessionStorage.setItem('terminalAnimated', '1');
+        } catch (err) {
+        }
+
+        cursorEl.classList.remove('cursor-blink');
+        var i = 0;
+
+        function step() {
+            if (i < targetText.length) {
+                i++;
+                typedEl.textContent = targetText.slice(0, i);
+                setTimeout(step, 110);
+            } else {
+                // Brief blink after finishing, then fade cursor out
+                cursorEl.classList.add('cursor-blink');
+                setTimeout(function () {
+                    cursorEl.classList.remove('cursor-blink');
+                    cursorEl.classList.add('cursor-hidden');
+                }, 1200);
             }
         }
-    } catch {
-        return false;
-    }
-}
 
-if(navType || navType === 0) {
-    
-    // Don't want transition animations when page is reached by pressing back/forward, bad ux.
-    if(navType === TYPE_BACK_FORWARD || override_animations()) {
-        var elem = document.getElementById('terminal')
-        elem.innerHTML = text[text.length-1]
-        clear_transitions();
-        loadEverything();
+        step();
     }
-    else {
-        animate_website() 
+
+    function scheduleTyping() {
+        setTimeout(startTyping, 1500);
     }
-} else {
-    // don't know how we got here, let's animate 
-    animate_website();
-}
+
+    if (document.readyState === 'complete') {
+        scheduleTyping();
+    } else {
+        window.addEventListener('load', scheduleTyping, { once: true });
+    }
 })();

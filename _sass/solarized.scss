@@ -24,7 +24,7 @@
 }
 
 @mixin accentize($accent, $read_more) {
-    .tooltip:hover i, a:active *, a:hover * { color: $accent; }
+    .tooltip:hover i, .tooltip:hover svg, a:active *, a:hover * { color: $accent; }
     
     .current-page a {color: $accent;}
     
