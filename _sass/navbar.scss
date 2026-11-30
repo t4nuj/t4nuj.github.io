@@ -34,6 +34,7 @@ $navbar-bottom-width: 0.18rem;
 }*/
 
 .title-text {
+  display: block;
   text-align: center;
   vertical-align: center;
   font-size: 2rem;
@@ -86,5 +87,6 @@ $navbar-bottom-width: 0.18rem;
     .left-grid-col {
       flex-direction: row;
       justify-content: space-between;
+      align-items: center;
     }
 }

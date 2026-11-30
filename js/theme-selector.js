@@ -2,7 +2,9 @@
 	try {
 		var localStore = window.localStorage;
 		var theme = localStorage.getItem('theme');
-		// console.log(theme)
+		if(!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+			theme = "dark";
+		}
 		if(theme === "dark") {
 			document.documentElement.classList.add('dark');
 		} else {

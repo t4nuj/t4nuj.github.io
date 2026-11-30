@@ -51,7 +51,7 @@ pre, .mono-font {
 
 @media screen and (min-width: 700px) {
     #content-grid {
-      width: 70vw;
+      width: 65vw;
   }
 }
 
@@ -95,10 +95,8 @@ pre, .mono-font {
   animation: cursor-blink 0.6s step-end infinite;
 }
 
-@media (orientation: landscape) and (min-width: 1024px) {
-  .grid75 {
-    width: 65%;
-  }
+.grid75 {
+  max-width: 65ch;
 }
 
 a {
