@@ -35,6 +35,19 @@
 	margin-top: 4rem;
 }
 
+.blog-container-inner {
+	position: relative;
+}
+
+.blog-container-inner .read-more-link::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+}
+
 @media screen and (min-width: 600px) {
 	.blog-container-inner {
 		display: inline-block;

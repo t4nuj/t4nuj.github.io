@@ -6,7 +6,7 @@ permalink: "/blog"
 {% assign posts = site.blog_posts | sort:"iso_date" %} 
 {% for post in posts reversed %}
 		<div class="blog-container" id="{{post.title_id}}">
-			<div class="blog-container-inner read-more-container"  onclick="window.location.href = '{{post.url}}';">
+			<div class="blog-container-inner read-more-container">
 				<h3 class="blog-title">{{post.title}} <!-- <span class="read-more">&nbsp; Read &gt;</span> --></h3>
 				<div class="blog-date"><em>{{post.pdate}}</em></div>
 				<div class="blog-desc">{{post.desc}} <!-- <span class="read-more-mobile">Read &gt;</span> --></div>
